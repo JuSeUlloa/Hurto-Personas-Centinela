@@ -1,0 +1,17 @@
+# Entorno y dependencias
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Datos grandes (regenerables desde las fuentes públicas — el repo es público sin datos)
+data/
+!data/MGN/.gitkeep
+
+# Pesos grandes de Fase 2 (los de Fase 3 serán EfficientNet-B0, ~16 MB, sí se suben)
+checkpoints/
+*.part
+
+# Sistema
+.DS_Store
+.env
