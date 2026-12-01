@@ -251,6 +251,28 @@ Cada interacción se marca como **Aceptada · Modificada · Rechazada**. La evid
 | **Evidencia de origen** | **`bitacora/evidencia/E-11-sensibilidad-pos-weight.txt`** (las 8 corridas) · celda de sensibilidad con gráfico de líneas en el cuaderno (`# E-11`) |
 | **Lección** | (1) La calibración de la pérdida **mueve el punto de operación pero no crea discriminación inexistente** — verificar con métricas inmunes al umbral (AUC) antes de atribuir el fallo a la calibración. (2) El hallazgo redirige la mejora al **insumo**: features con corrección de reversión a la media (predicción de la GRU o cociente tasa/P75) y contraste contra las features tabulares de la Fase 1 (recall 0,42). (3) Un resultado negativo con diagnóstico es el producto más valioso de una ablación — y la rúbrica del criterio 3 lo exige explícitamente |
 
+## Fase 3 · en curso (la numeración continúa desde E-12)
+
+### E-12 · Pipeline tf.data: rutas como bytes (`TypeError`) — corregido en el propio proceso
+
+| Campo | Registro |
+| --- | --- |
+| **ID** | E-12 (F3) |
+| **Fecha y hora** | 2026-12-01 |
+| **Fase · paso** | F3 · Sección 2b (pipeline dual — tf.data en CPU) |
+| **Integrante que hizo la consulta** | Juan Sebastián Ulloa |
+| **Herramienta y modelo** | OpenCode · GLM-5.3-Flash |
+| **Celda o *commit* afectado** | `02_scaffold_centinela_fase3.ipynb`, celda tf.data · `# E-12` |
+| **Objetivo de la consulta** | Construir la mitad tf.data del pipeline dual (map/cache/shuffle/batch/prefetch sobre data_f3/train) |
+| **Indicación (resumen)** | El esqueleto que la IA generó usaba `Dataset.list_files` + `as_numpy_iterator()` para emparejar rutas y etiquetas |
+| **Qué devolvió la IA** | Un esqueleto cuyo emparejamiento reventaba al ejecutar: `TypeError: a bytes-like object is required, not 'str'` — porque `as_numpy_iterator()` entrega las rutas como **bytes** (`b'data_f3/train/…'`), no como `str`, y el código hacía `p.split("/")` sobre `str` |
+| **Datos compartidos con la IA** | Ninguno (solo estructura de carpetas) |
+| **Decisión** | **Modificada** (implementación corregida en el cuaderno) |
+| **Justificación** | La versión corregida arma las parejas (ruta, etiqueta) **en Python** (`os.listdir` por clase) y las entrega ya tipadas con `tf.constant(...)` — elimina el patrón frágil de iterar el Dataset para leer sus rutas y simplifica el pipeline |
+| **Cómo se verificó** | La celda corregida compila (`ast.parse`) y el patrón roto ya no existe en el cuaderno; la celda gemela de PyTorch (ImageFolder) no usaba ese patrón (verificado) |
+| **Evidencia de origen** | El traceback del 2026-12-01 (pegado en la conversación) + la corrección en la celda del cuaderno |
+| **Lección** | Los iteradores de tf.data devuelven **tensores/bytes**, no `str`: emparejar rutas y etiquetas en Python antes de `from_tensor_slices` es el patrón robusto |
+
 ---
 
 ## 4. Auditoría a la IA
