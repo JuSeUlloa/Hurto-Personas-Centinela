@@ -15,3 +15,4 @@ checkpoints/
 # Sistema
 .DS_Store
 .env
+data_f3/

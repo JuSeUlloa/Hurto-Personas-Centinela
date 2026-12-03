@@ -273,6 +273,25 @@ Cada interacción se marca como **Aceptada · Modificada · Rechazada**. La evid
 | **Evidencia de origen** | El traceback del 2026-12-01 (pegado en la conversación) + la corrección en la celda del cuaderno |
 | **Lección** | Los iteradores de tf.data devuelven **tensores/bytes**, no `str`: emparejar rutas y etiquetas en Python antes de `from_tensor_slices` es el patrón robusto |
 
+### E-13 · Corrección de indexación temporal detectada en revisión externa (meses_previos, ingenua, imagen t−1)
+
+| Campo | Registro |
+| --- | --- |
+| **ID** | E-13 (F2 → corrección) |
+| **Fecha y hora** | 2026-11-30 (revisión externa) → 2026-11-30 (verificación y corrección) |
+| **Fase · paso** | F2 · rama B, rama C y herramienta (transversal) |
+| **Integrante que hizo la consulta** | Juan Sebastián Ulloa (aportó la revisión externa del cuaderno) |
+| **Herramienta y modelo** | OpenCode · GLM-5.3-Flash |
+| **Celda o *commit* afectado** | Celda de carga (`meses_previos`) · celda rama B (selección y métricas) · celda herramienta (semántica tab6) |
+| **Objetivo de la consulta** | Evaluar la retroalimentación externa: (1) `meses_previos` devolvía [reciente→antiguo]; (2) «las cabezas predicen sin alerta sin análisis»; (3) «la elección GRU/LSTM se hizo con la prueba» |
+| **Qué devolvió la IA** | Veredicto por punto con verificación: (1) y (3) **correctos** — corregidos en el cuaderno; (2) **desactualizado** — el análisis existe (E-11). Además la verificación destapó un error NO señalado: las métricas de la rama B comparaban y_rel (~1,0) contra predicciones absolutas — contaminaban el RMSE |
+| **Datos compartidos con la IA** | Conteos y resultados de las corridas — sin filas individuales |
+| **Decisión** | **Modificada** — los tres arreglos aplicados al cuaderno (orden cronológico, selección por validación, métricas con tasa absoluta, semántica tab6) |
+| **Justificación** | (1) Un solo cambio (`out.reverse()`) repara a la vez la convención de la ventana, la ingenua (X[:,−1] = t−1) y el desfase de la imagen (previos[−1] = t−1). (3) La selección de modelo con el test es sesgo de selección — pasa a validación, el test solo reporta |
+| **Cómo se verificó** | Cálculo directo con unidades consistentes (ver evidencia): ingenua t−1 RMSE 13,48 · ingenua t−6 11,42 (confirma reversión a la media) · GRU 9,55 — **la GRU supera la ingenua verdadera por ~29 %**: la conclusión de la rama B sobrevive y mejora |
+| **Evidencia de origen** | `bitacora/evidencia/E-13-correccion-indexacion-temporal.txt` · traceback de verificación (2026-11-30) |
+| **Lección** | (1) Una revisión externa del código vale más que cualquier lint: encontró tres defectos que los smoke tests no vieron. (2) Verificar unidades de TODAS las comparaciones (y relativo vs absoluto es invisible hasta que se miden los errores). (3) La ingenua t−6 «mejor» que la t−1 es la firma estadística de la reversión a la media — coherente con el diagnóstico E-11 |
+
 ---
 
 ## 4. Auditoría a la IA

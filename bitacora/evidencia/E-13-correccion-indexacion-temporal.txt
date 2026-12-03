@@ -1,0 +1,21 @@
+# VERIFICACIÓN DEL RECLAMO 1 (revisión externa) · test feb-2022 · 306 municipio-meses · unidades consistentes
+# Contexto: meses_previos devolvía [más reciente → más antiguo]; eso (a) etiquetaba la línea
+# ingenua como «(t−1)» cuando era t−6, (b) hacía que la fusión usara la imagen de t−6 y
+# (c) invertía la convención de la ventana GRU. Adicionalmente se detectó (y corrigió) un
+# error de unidades NO señalado por la revisión: las métricas de la rama B comparaban
+# y RELATIVO (~1,0) contra predicciones ABSOLUTAS — el 28,93/31,02 no estaba en unidades de tasa.
+#
+# Corrección aplicada: meses_previos → orden CRONOLÓGICO (antiguo → reciente) ·
+# selección GRU/LSTM por VALIDACIÓN (no por test) · métricas contra y absoluto ·
+# semántica tab6 del motor restaurada (t−1 primero).
+#
+# Resultados de la verificación (con el checkpoint previo a la re-entrenación):
+#   ingenua VERDADERA (t−1) · RMSE 13,48   ← la comparación honesta que pedía el revisor
+#   ingenua t−6 (la reportada) · RMSE 11,42  ← confirma reversión a la media (t−6 "mejor" que t−1)
+#   GRU (checkpoint actual) · RMSE  9,55      ← supera a la ingenua verdadera por ~29 %
+# Veredicto: la conclusión de la rama B SOBREVIVE y mejora — la GRU supera a la ingenua
+# verdadera con margen mayor al reclamado. La re-entrenación con el orden cronológico
+# re-establecerá las cifras oficiales del cuaderno.
+#
+# Reproducción: /tmp/verifica_naive2.py (4 deps: caches del API + checkpoints) · semilla n/a
+# (solo inferencia) · fecha 2026-11-30 → registrado como E-13 en bitacora-ia.md
