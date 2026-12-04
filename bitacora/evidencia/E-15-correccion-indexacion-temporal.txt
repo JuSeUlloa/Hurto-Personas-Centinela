@@ -18,4 +18,4 @@
 # re-establecerá las cifras oficiales del cuaderno.
 #
 # Reproducción: /tmp/verifica_naive2.py (4 deps: caches del API + checkpoints) · semilla n/a
-# (solo inferencia) · fecha 2026-11-30 → registrado como E-13 en bitacora-ia.md
+# (solo inferencia) · fecha 2026-11-30 → registrado como E-15 en bitacora-ia.md
